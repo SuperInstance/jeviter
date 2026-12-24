@@ -32,8 +32,10 @@ export class Ledger {
       catch { return false; } // unparseable body or missing prev field
       if (bodyPrev !== prevExpected) return false; // prev-link: forged body with a recomputed self-hash dies HERE
       const h = fnv1a64(e.body);
-      if (h !== e.hash) return false; // self-hash: any byte of the body was touched without recomputing
-      prevExpected = e.hash;
+      // entries read back from JSONL carry the hash as 16 hex chars
+      const hex = typeof e.hash === 'bigint' ? e.hash.toString(16).padStart(16, '0') : e.hash;
+      if (h.toString(16).padStart(16, '0') !== hex) return false; // self-hash: any byte of the body was touched without recomputing
+      prevExpected = h;
     }
     return true;
   }
@@ -57,7 +59,9 @@ export function scanLedger(entries) {
     } catch { brokenAt = i; brokenWhy = 'unparseable body or missing prev'; break; }
     if (bodyPrev !== prevExpected) { brokenAt = i; brokenWhy = 'prev-link mismatch (rewritten row with recomputed hash)'; break; }
     h = fnv1a64(e.body);
-    const stored = typeof e.hash === 'bigint' ? e.hash : BigInt('0x' + String(e.hash));
+    let stored;
+    try { stored = typeof e.hash === 'bigint' ? e.hash : BigInt('0x' + String(e.hash)); }
+    catch { brokenAt = i; brokenWhy = 'missing or unreadable hash'; break; }
     if (h !== stored) { brokenAt = i; brokenWhy = 'self-hash mismatch (body touched without recompute)'; break; }
     prevExpected = stored;
     let kind = 'unknown';

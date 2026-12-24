@@ -4,6 +4,7 @@
 // the world moves, so an MCP client's poll becomes a rest.
 import { JevIterator, Ledger, Throttle } from './core.js';
 import { artifactReader, runAdeTool } from './ade.js';
+import { followFile } from './follow.js';
 
 const handles = new Map();
 let seq = 0;
@@ -40,28 +41,11 @@ const TOOLS = [
 
 const send = (msg) => process.stdout.write(JSON.stringify(msg) + '\n');
 
-async function* fileLines(path) {           // minimal async file tail
-  const { readFileSync, statSync } = await import('node:fs');
-  let pos = 0;
-  for (;;) {
-    try {
-      const size = statSync(path).size;
-      if (size > pos) {
-        const text = readFileSync(path, 'utf8');
-        const lines = text.slice(pos).split('\n');
-        pos = text.length;
-        for (const line of lines) if (line.trim()) yield line;
-      }
-    } catch { /* file may rotate — honest wait */ }
-    await new Promise((r) => setTimeout(r, 300));
-  }
-}
-
 const throttles = new Map();
 async function callTool(name, args) {
   if (name === 'jeviter_tail') {
     const h = ++seq;
-    handles.set(h, new JevIterator(fileLines(args.path),
+    handles.set(h, new JevIterator(followFile(args.path, { ms: 300, patient: true }),
       { k: args.k ?? 2, ledger: new Ledger(`mcp:${args.path}`) }));
     return { content: [{ type: 'text', text: JSON.stringify({ handle: h }) }] };
   }

@@ -56,8 +56,9 @@ all of it across process boundaries as MCP tools.
   scan counts in tests and by the TUI's observe-the-book patch in cli.js.
 - **Law 3 — the threshold is alive**: `dynamicThreshold` over admitted gains;
   pinned by test/core.test.js and test/governor.test.js.
-- **The ratchet**: a fixed-amplitude world is silenced after exactly one
-  admission (the first gain sets the bar; the return leg lands just under it).
+- **The ratchet**: a world alternating between two shapes is silenced after at
+  most two admissions, for k ≥ 1 (the admitted gains set the bar; the return
+  leg lands under it).
   Pinned by test/core.test.js ("THE RATCHET: fixed-amplitude oscillation
   silences after one admission" + the Throttle flood/alternating-payload
   test) and test/governor.test.js.
@@ -66,7 +67,7 @@ all of it across process boundaries as MCP tools.
   Pinned in test/core.test.js and test/scan.test.js; demonstrated on real
   data by both shipped ledgers verifying.
 - **Canary pin**: `fnv1a64("café Δ 日本語") === 0x24a555471370b18d` in
-  profile.js — byte-compatibility with jev-quilt's Bookkeeper, duke-lab's WASM
+  profile.js — the same hash function as jev-quilt's Bookkeeper, duke-lab's WASM
   port, and quilt-engine-ports' GDScript.
 - **Exit-code law** (cli.js): 0 verified / 1 broken / 2 usage-or-unreadable.
   "Paint never softens the verdict" (`scan --panel` uses the same exit codes).
@@ -94,7 +95,7 @@ all of it across process boundaries as MCP tools.
 
 ## Performance & cost envelope
 
-- Suite: 88 tests in ~0.6 s (measured 2026-10-04) — the whole proof suite is
+- Suite: 93 tests in ~2 s (measured 2026-12-23) — the whole proof suite is
   effectively instant, which is why CI on every push is cheap.
 - Iterator cost per pull: one letter-class pass (O(len)), one KL over a
   5-class support, one fnv1a-64 over a small JSON body. Sub-microsecond-class
@@ -131,7 +132,7 @@ all of it across process boundaries as MCP tools.
 ## Design decisions & why
 
 1. **fnv1a-64 over a cryptographic hash for receipts**. The fleet law is
-   cross-verifiability: the same hash must reproduce byte-exactly in
+   one shared hash: the same hash must reproduce byte-exactly in
    jev-quilt's Python Bookkeeper, duke-lab's WASM, and GDScript. Tradeoff:
    not tamper-*resistant* against a full-history forger; mitigated by the
    prev-link check and by replay-equality in downstream consumers.

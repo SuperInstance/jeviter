@@ -24,7 +24,7 @@
   summarize; relocate-not-delete; FLUCTLIGHT cited as prior art.
 - `src/distill.js` — Vibe→Spec distiller (SDAD seed 3): CITATION / DUP /
   JEV GATE / WELL-FORMEDNESS; verifyStub hash recomputation; never-throw.
-- `test/` — 11 test files, 88 tests (core, collab, strict, scan, ade,
+- `test/` — 11 test files, 93 tests (core, collab, strict, scan, ade,
   governor, distill, fidelity, tui, dream).
 - `examples/` — org-watch.js and jev-ci.js (the in-service watchers),
   vibe-distill.js (+ fixtures/playest-jeviter-tui.md), collab-paradox.js,
@@ -74,7 +74,7 @@
 
 - `SuperInstance/jev-quilt` — upstream doctrine origin (classifier lab E5–E7:
   cascade non-monotonicity, amplitude-invariance sweep, throttle sense-organ
-  lesson) and byte-exact ledger cross-verify partner (same fnv1a-64 law, same
+  lesson) and hash-function partner (same fnv1a-64 law, same
   café canary); also hosts the Python port `jev_quilt/jeviter.py`.
 - `SuperInstance/quilt` — the reactive cell runtime ancestor of the cellular
   doctrine.

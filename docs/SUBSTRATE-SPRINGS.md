@@ -33,5 +33,5 @@ fnv1a64("café Δ 日本語") = 0x024a555471370b18d
 
 `substrate-rng`, `substrate-vectors`, and `substrate-embedding` all now carry
 that canary in their own tests. Any jeviter integration must keep receipt
-identity on the same UTF-8 FNV-1a rule so ledgers cross-verify with jev-quilt,
+identity on the same UTF-8 FNV-1a rule so hashes match those of jev-quilt,
 duke-lab WASM, and quilt-engine-ports GDScript.

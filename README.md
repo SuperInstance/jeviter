@@ -23,24 +23,54 @@ Three laws, pinned by tests rather than promises:
 3. **The threshold is alive.** Dynamic: mean + k·σ over admitted gains. A fixed
    line is a target; this moves.
 
-And the finding that makes it armor: **the ratchet.** A world oscillating at any
-fixed amplitude is silenced after exactly one admission — the threshold sets
-itself from the first gain and the return leg lands just under it. Adversarial
-resonance is impossible by construction. In `Throttle` form: a flood of identical
-requests self-sheds (an alternating-payload attacker *cannot* buy perpetual
-escalation), compute flows to the genuinely unexpected.
+And the finding that makes it armor: **the ratchet.** A world flipping between
+two shapes is silenced after at most two admissions (for k ≥ 1): the threshold
+sets itself from what it has admitted, and the next return leg lands under it.
+In `Throttle` form: a flood of identical requests self-sheds (an
+alternating-payload attacker *cannot* buy perpetual escalation), compute flows
+to the genuinely unexpected.
+
+## What jeviter cannot see
+
+The default gain compares only the **mix of character classes** (vowels,
+consonants, digits, separators, other), not the words. `aaaa` followed by
+`1111` scores exactly 0 and is silenced, because a class that vanishes or
+appears from nothing contributes nothing to `klGain`. A line that says something
+new in the same letter mix can be silenced too. `klGainStrict` in
+`src/profile.js` counts category swaps, but `JevIterator` and `Throttle` do not
+use it yet.
+
+## What the ledger shows, and what it does not
+
+`scan` catches a row that was edited, reordered, duplicated, or removed from
+the start or middle. A hash chain alone cannot show:
+
+- **removal of the newest rows**: what is left is still a valid chain;
+- **a rewrite of the whole chain**: anyone can recompute every hash.
+
+To catch those, keep the latest hash somewhere the writer cannot change (an
+outside witness) and compare. FNV-1a is a fast checksum, not a cryptographic
+hash. Each row stores only the first 64 characters of its line, so it does not
+prove what the rest of the line said (and those 64 characters are in the file:
+mind secrets). One writer per ledger file: two writers fork the chain, and
+`scan` reports it. After a crash mid-write, `scan` refuses the torn file and
+`tail` will not append to it.
 
 ## Canon-compatible
 
 The ledger hash-chain is fnv1a-64 over UTF-8 — pinned to the fleet's café vector
-`fnv1a64("café Δ 日本語") === 0x24a555471370b18d` — so receipts cross-verify with
-[jev-quilt](https://github.com/SuperInstance/jev-quilt)'s Bookkeeper, duke-lab's
-WASM port, and quilt-engine-ports' GDScript from byte one. Profiles are exact
-BigInt rationals; KL is computed over rationals, never a float identity.
+`fnv1a64("café Δ 日本語") === 0x24a555471370b18d`, the same function
+[jev-quilt](https://github.com/SuperInstance/jev-quilt)'s Bookkeeper uses for its
+payload hashes. The function is shared; the ledger formats are not
+interchangeable. Profiles are exact BigInt rationals, converted to floating
+point to compute the gain.
 
 ## Install / use
 
+Node 18 or newer, no dependencies. Not on the npm registry yet, so clone it:
+
 ```bash
+git clone https://github.com/SuperInstance/jeviter.git && cd jeviter
 npm test                       # node --test
 node src/cli.js tail app.log --ledger app.ledger.jsonl
 node src/cli.js follow https://example.com/stream --k 1.5
@@ -51,6 +81,7 @@ node src/mcp.js                # MCP stdio server (Claude Desktop, fleet agents)
 
 ```js
 import { JevIterator, Ledger } from 'jeviter';
+const streamOfLines = ['INFO ok', 'INFO ok', 'ERROR 500 !!! 123456'];
 const it = new JevIterator(streamOfLines, { k: 2, ledger: new Ledger('my-cell') });
 for await (const ev of it) {
   // ev: { text, gain, threshold, pulls, tick } — the world moved
@@ -107,3 +138,7 @@ Wave-69 documentation package (task 69-doc-b). Start here by audience:
 - **Engineers / operators**: [docs/ENGINEERING-NOTES.md](./docs/ENGINEERING-NOTES.md) — architecture, invariants, failure modes, cost envelope, design decisions.
 - **Executives**: [docs/CTO-BRIEF.md](./docs/CTO-BRIEF.md) — value, maturity, risks, strategic options.
 - **Index of all deeper knowledge**: [docs/KNOWLEDGE-MAP.md](./docs/KNOWLEDGE-MAP.md) — ledgers, docs, cells, and journal Task IDs, one line each.
+
+## License
+
+MIT, see [LICENSE](./LICENSE).

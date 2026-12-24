@@ -1,28 +1,13 @@
+#!/usr/bin/env node
 // src/cli.js — `jeviter tail <file>` / `jeviter follow <url>` / `jeviter scan <ledger>`:
 // a tail that only prints when the stream's SHAPE changes — and a read-back
 // that verifies a ledger's chain and names its silence pattern.
 // Usage: node src/cli.js tail app.log --ledger ledger.jsonl
 //        node src/cli.js follow https://example.com/events --k 1.5
 //        node src/cli.js scan ledger.jsonl
-import { readFileSync, appendFileSync, openSync, readSync, statSync } from 'node:fs';
+import { readFileSync, appendFileSync } from 'node:fs';
 import { JevIterator, Ledger, scanLedger } from './core.js';
-
-async function* followFile(path) {          // newline tail, memoryless
-  let pos = 0;
-  for (;;) {
-    const size = statSync(path).size;
-    if (size > pos) {
-      const fd = openSync(path, 'r');
-      const buf = Buffer.alloc(size - pos);
-      readSync(fd, buf, 0, buf.length, pos);
-      pos = size;
-      for (const line of buf.toString('utf8').split('\n')) {
-        if (line.trim()) yield line;
-      }
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-}
+import { followFile } from './follow.js';
 
 async function* followUrl(url) {            // SSE / newline stream
   const res = await fetch(url);
@@ -98,14 +83,21 @@ if (cmd === 'scan') {                       // read-back: verify + name the patt
 
 const ledger = new Ledger(`jeviter-cli:${target}`);
 if (ledgerPath) {                          // replay anchor: load prior chain
+  let text = '';
+  try { text = readFileSync(ledgerPath, 'utf8'); }
+  catch (err) { if (err.code !== 'ENOENT') throw err; }  // no file: fresh ledger
+  // Never append to a damaged chain (torn write, edit, two writers).
   try {
-    for (const line of readFileSync(ledgerPath, 'utf8').split('\n')) {
-      if (!line.trim()) continue;
-      const e = JSON.parse(line);
-      ledger.entries.push(e);
-      ledger.tail = BigInt('0x' + e.hash);
-    }
-  } catch { /* fresh ledger — honest start */ }
+    const rows = text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+    const r = scanLedger(rows);
+    if (!r.verified) throw new Error(`chain breaks at row ${r.brokenAt}`);
+    if (text && !text.endsWith('\n')) throw new Error('last line is incomplete');
+    for (const e of rows) ledger.entries.push(e);
+    if (rows.length) ledger.tail = BigInt('0x' + rows.at(-1).hash);
+  } catch (err) {
+    console.error(`${ledgerPath}: not appending, ledger is damaged: ${err.message}`);
+    process.exit(2);
+  }
 }
 const persist = ledgerPath
   ? (h, body) => appendFileSync(ledgerPath, JSON.stringify({ body, hash: h.toString(16).padStart(16, '0') }) + '\n')
