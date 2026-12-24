@@ -31,7 +31,7 @@ Zero npm dependencies. Node >= 18. Browser-native ESM (the core imports only
 ```bash
 git clone https://github.com/SuperInstance/jeviter.git
 cd jeviter
-npm test          # 88 tests, ~0.6s — no network, no keys
+npm test          # 93 tests, ~2s — no network, no keys
 # optional: put the CLI on PATH
 npm link          # provides the `jeviter` bin (src/cli.js)
 ```
@@ -169,9 +169,9 @@ debouncing also has.
 
 **Is the hash chain cryptographically strong?**
 No, and that is honest: fnv1a-64 is a fast, fleet-pinned checksum chosen for
-byte-exact cross-verification with jev-quilt's Bookkeeper and other ports, not
+a hash function shared byte for byte with jev-quilt's Bookkeeper and other ports, not
 for adversarial cryptography. It detects accidental tamper and forces any
-forger to re-chain; the replay-equality and double-entry checks are the
+forger to re-chain (it cannot show removed newest rows or a whole rewrite); the replay-equality and double-entry checks are the
 stronger teeth. Do not use it as your only defense for high-value secrets.
 
 **What does "JEV" have to do with this if there is no API call?**

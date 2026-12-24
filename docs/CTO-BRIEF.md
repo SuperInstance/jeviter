@@ -17,9 +17,9 @@ streams and noisy requesters.
 For teams operating agent fleets, event pipelines, or LLM-driven automation:
 (1) a stream adapter (`JevIterator`) that cuts emitted events to the
 genuinely-surprising and books the rest; (2) a call-level throttle (`Throttle`)
-that sheds familiar requests and escalates novel ones, with adversarial
-resonance impossible by construction (the ratchet); (3) a receipted ledger
-format byte-compatible with the fleet's fnv1a-64 receipt family; (4) an MCP
+that sheds familiar requests and escalates novel ones, with two-shape
+resonance cut off after at most two admissions (the ratchet); (3) a receipted ledger
+format using the fleet's fnv1a-64 hash; (4) an MCP
 server so any MCP client (Claude Desktop, fleet agents) can consume
 homeostatic streams; (5) an ADE bridge exposing doctrine, spec-fidelity, and
 collaboration readings to Gen-4 agentic development environments. In-service
@@ -31,7 +31,7 @@ the repo and chain-verifying today.
 
 **Working, small, hardened at the core**:
 
-- Core: working and tested — 88 tests in ~0.6 s (measured 2026-10-04), CI
+- Core: working and tested — 93 tests in ~2 s (measured 2026-12-23), CI
   badge on GitHub (ci.yml), zero dependencies, Node >= 18, browser-native ESM.
 - CLI/TUI/MCP: all shipped and exercised (TUI requires a TTY; scan exit-code
   law pinned by tests).
@@ -74,13 +74,13 @@ runs, including browsers for the core.
   are the exportable idea; docs/AGENTIC-CYCLE.md already maps them to the
   industry's SDAD/ADE vocabulary.
 - **Retire**: not recommended — its ledger law is load-bearing in the fleet's
-  receipt cross-verification story (jev-quilt ↔ jeviter ↔ ports), and the
+  shared-hash story (jev-quilt ↔ jeviter ↔ ports), and the
   in-service ledgers are referenced evidence.
 
 ## Integration surface
 
 - **Upstream**: jev-quilt (doctrine origin: classifier lab E5–E7; ledger
-  cross-verify partner via the café canary 0x24a555471370b18d); the
+  hash-function partner via the café canary 0x24a555471370b18d); the
   substrate-* repos (rng/embedding/vectors) mapped as "springs" in
   docs/SUBSTRATE-SPRINGS.md.
 - **Downstream**: any MCP client (jeviter_tail / jeviter_next /

@@ -27,7 +27,7 @@ src/
                  WAL tail, relocates (never deletes) to achieved/supersededBy
   distill.js     (288) SDAD seed 3: Vibe→Spec distiller — CITATION / DUP / JEV
                  GATE / WELL-FORMEDNESS, never-throw, verifyStub() hash recompute
-test/            10 test files, 88 tests total (core, collab, strict, scan,
+test/            11 test files, 93 tests total (core, collab, strict, scan,
                  ade, governor, distill, fidelity, tui, dream — core.test.js
                  pins the café canary, seed-not-news, the ratchet, and the
                  Throttle flood/alternating-payload armor)
@@ -57,7 +57,7 @@ root ledgers: org-watch.ledger.jsonl (102 rows), jev-ci.ledger.jsonl (13 rows),
    profile is exact Q16 rationals converted for the log only.
 3. **Dynamic threshold** — `dynamicThreshold(accepted, k)`: mean + k·σ over
    admitted gains. Admitting changes the threshold — this is the ratchet that
-   makes fixed-amplitude resonance impossible.
+   stops two-shape resonance after at most two admissions (k ≥ 1).
 4. **Ledger** — `book(state, payload, kind, extra)` chains fnv1a-64 over UTF-8
    of a JSON body `{cell, seq, state, kind, payload(≤200ch), extra, prev}`;
    genesis `prev = 0n`. Kinds seen in the wild: `seed`, `event`, `silence`,
@@ -125,7 +125,7 @@ receipts, name refused lessons, and keep the never-throw contract.
 ## Testing
 
 ```bash
-npm test          # node --test — measured 2026-10-04: 88 tests, ~0.6s, all green
+npm test          # node --test — measured 2026-12-23: 93 tests, ~2s, all green
 ```
 
 - Green means: every doctrine law has a pinning test; the fixture-based gates
@@ -133,7 +133,7 @@ npm test          # node --test — measured 2026-10-04: 88 tests, ~0.6s, all gr
   mode test (`test/strict.test.js`) passes, so no accidental `any`-ish JS
   slop in the core paths.
 - `node examples/vibe-distill.js --check` is the distiller's end-to-end
-  fixture check (18 distill tests included in the 88).
+  fixture check (18 distill tests included in the 93).
 - There is no network in the suite; the gh-backed examples are not tests.
 
 ## Conventions
@@ -160,9 +160,9 @@ npm test          # node --test — measured 2026-10-04: 88 tests, ~0.6s, all gr
 - **`src/core.js` is the contract.** `JevIterator.next()`, `Throttle.call()`,
   `Ledger.book()/verify()`, and `scanLedger`'s reading strings are consumed by
   the CLI, the TUI, the MCP server, and every cell. Changing the receipt body
-  shape breaks ledger cross-verification with jev-quilt's Bookkeeper — the
+  shape breaks verification of stored ledgers — the
   café canary test and test/core.test.js will catch the hash change, but
-  downstream stored ledgers would be orphaned.
+  they would be orphaned.
 - **The 200-char payload truncation** in `Ledger.book` is load-bearing for
   ledger size; raising it changes stored bytes for all future rows and makes
   old/new ledgers visually inconsistent (still chain-valid — the hash covers

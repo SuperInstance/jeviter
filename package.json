@@ -10,8 +10,29 @@
     "./ade": "./src/ade.js",
     "./distill": "./src/distill.js"
   },
-  "bin": { "jeviter": "./src/cli.js" },
-  "scripts": { "test": "node --test", "start": "node src/cli.js" },
+  "bin": {
+    "jeviter": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/cli.js"
+  },
   "license": "MIT",
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SuperInstance/jeviter.git"
+  },
+  "homepage": "https://github.com/SuperInstance/jeviter#readme",
+  "bugs": "https://github.com/SuperInstance/jeviter/issues",
+  "author": "Casey Digennaro",
+  "files": [
+    "src",
+    "docs",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ]
 }

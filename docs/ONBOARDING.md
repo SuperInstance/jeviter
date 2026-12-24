@@ -20,13 +20,13 @@ refusal" — seeding is not news), every silenced pull is booked ("a silence you
 cannot audit is indistinguishable from a hang"), and the threshold is alive
 (mean + k·σ over admitted gains — "a fixed line is a target; this moves").
 The armor is the ratchet: a world oscillating at any fixed amplitude is
-silenced after exactly one admission, so adversarial resonance is impossible by
-construction. The doctrine was born in jev-quilt's classifier lab (E5–E7:
+silenced after at most two admissions when it alternates between two shapes
+(k ≥ 1). The doctrine was born in jev-quilt's classifier lab (E5–E7:
 cascade non-monotonicity, amplitude-invariance sweep, the throttle sense-organ
 lesson) and industrialized here across fleet lanes; the wave-66 decomposition
 (Task 66-b) dog-food-verified it headless, and the journal carries its credential
-sweep (Task 67-p). The receipt cross-verifies with jev-quilt's Bookkeeper from
-byte one: the ledger hash is fnv1a-64 over UTF-8 pinned to the fleet canary
+sweep (Task 67-p). The ledger shares its hash function (not its row format)
+with jev-quilt's Bookkeeper: fnv1a-64 over UTF-8 pinned to the fleet canary
 `fnv1a64("café Δ 日本語") === 0x24a555471370b18d`.
 
 ## Verify it works (exact commands)
@@ -34,7 +34,7 @@ byte one: the ledger hash is fnv1a-64 over UTF-8 pinned to the fleet canary
 ```bash
 # 0. Requirements: Node >= 18 (package.json engines). Zero npm dependencies.
 
-# 1. The proof suite — measured 2026-10-04 on this tree: 88 tests, ~0.6s, all pass.
+# 1. The proof suite — measured 2026-12-23 on this tree: 93 tests, ~2s, all pass.
 npm test                        # node --test
 
 # 2. The CLI, offline, no credentials:
@@ -144,8 +144,8 @@ finding.
 - `docs/` — AGENTIC-CYCLE, VIBE-DISTILL, DREAMING, SPEC-FIDELITY,
   FLEET-DOGFOOD, IN-SERVICE, SUBSTRATE-SPRINGS, JEV-USAGE-NOTES (all pre-date
   wave-69; indexed in KNOWLEDGE-MAP.md).
-- `jev-quilt` — the doctrine origin (classifier lab E5–E7) and the byte-exact
-  ledger cross-verify partner; its `jev_quilt/jeviter.py` is the Python port.
+- `jev-quilt` — the doctrine origin (classifier lab E5–E7) and its
+  hash-function partner; its `jev_quilt/jeviter.py` is the Python port.
 - `quilt-jev-toolkit` — the JEV wire protocol repo; the "JEV GATE" in the
   distiller consumes the same noul/choice/score philosophy (here implemented
   locally via the Throttle, no API key needed).
